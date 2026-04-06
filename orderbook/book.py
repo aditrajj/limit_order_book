@@ -138,21 +138,34 @@ class LimitOrderBook:
 
     def display(self, depth=8):
         W = 56
-        asks = self.ask_levels(depth)
-        bids = self.bid_levels(depth)
         sp = self.spread()
         mid = self.mid_price()
+
         print(f"\n{'━'*W}")
         print(f"  Order Book -- {self.symbol}".center(W))
         print(f"{'━'*W}")
-        print(f"  {'Price':>12}  {'Qty':>12}  {'Side':>6}")
-        print(f"  {'─'*12}  {'─'*12}  {'─'*6}")
-        for lvl in reversed(asks):
-            print(f"  {lvl.price:>12.4f}  {lvl.total_quantity:>12.4f}  {'ASK':>6}  (orders: {lvl.order_count})")
+        print(f"  {'Order IDs':>12} {'Price':>12}  {'Qty':>12}  {'Side':>6}")
+        print(f"  {'─'*12} {'─'*12}  {'─'*12}  {'─'*6}")
+
+        # ASK side
+        for price in sorted(self._asks.keys(), reverse=True)[:depth]:
+            orders = self._asks[price]
+            order_ids = [o.order_id for o in orders]
+            total_qty = sum(o.remaining_quantity for o in orders)
+
+            print(f"  {str(order_ids):>12} {price:>12.4f}  {total_qty:>12.4f}  {'ASK':>6}  (orders: {len(orders)})")
+
         sp_str = f"Spread: {sp:.4f}  |  Mid: {mid:.4f}" if sp is not None else "No spread"
         print(f"{'─'*W}")
         print(sp_str.center(W))
         print(f"{'─'*W}")
-        for lvl in bids:
-            print(f"  {lvl.price:>12.4f}  {lvl.total_quantity:>12.4f}  {'BID':>6}  (orders: {lvl.order_count})")
+
+        # BID side
+        for price in sorted(self._bids.keys(), reverse=True)[:depth]:
+            orders = self._bids[price]
+            order_ids = [o.order_id for o in orders]
+            total_qty = sum(o.remaining_quantity for o in orders)
+
+            print(f"  {str(order_ids):>12} {price:>12.4f}  {total_qty:>12.4f}  {'BID':>6}  (orders: {len(orders)})")
+
         print(f"{'━'*W}\n")
